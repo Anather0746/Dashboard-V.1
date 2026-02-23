@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 
-function ProductModal({ product, categories, onSave, onClose }) {
+function ProductModal({ product, categories, warehouses, onSave, onClose }) {
     const [formData, setFormData] = useState({
         name: '',
         sku: '',
         description: '',
         quantity: 0,
         price: 0,
-        category: ''
+        category: '',
+        warehouse_id: ''
     })
     const [errors, setErrors] = useState({})
     const [saving, setSaving] = useState(false)
@@ -23,7 +24,8 @@ function ProductModal({ product, categories, onSave, onClose }) {
                 description: product.description || '',
                 quantity: product.quantity || 0,
                 price: product.price || 0,
-                category: product.category || ''
+                category: product.category || '',
+                warehouse_id: product.warehouse_id || ''
             })
         }
     }, [product])
@@ -49,7 +51,8 @@ function ProductModal({ product, categories, onSave, onClose }) {
             description: formData.description.trim(),
             quantity: parseInt(formData.quantity, 10),
             price: parseFloat(formData.price),
-            category: formData.category.trim() || null
+            category: formData.category.trim() || null,
+            warehouse_id: formData.warehouse_id || null
         })
         setSaving(false)
     }
@@ -100,20 +103,17 @@ function ProductModal({ product, categories, onSave, onClose }) {
                             </div>
 
                             <div className="form-group">
-                                <label>หมวดหมู่</label>
-                                <input
+                                <label>คลังสินค้า</label>
+                                <select
                                     className="form-control"
-                                    type="text"
-                                    placeholder="เช่น เครื่องดื่ม"
-                                    value={formData.category}
-                                    onChange={(e) => handleChange('category', e.target.value)}
-                                    list="category-list"
-                                />
-                                <datalist id="category-list">
-                                    {categories.map(cat => (
-                                        <option key={cat} value={cat} />
+                                    value={formData.warehouse_id}
+                                    onChange={(e) => handleChange('warehouse_id', e.target.value)}
+                                >
+                                    <option value="">-- เลือกคลังสินค้า --</option>
+                                    {warehouses.map(wh => (
+                                        <option key={wh.id} value={wh.id}>{wh.name}</option>
                                     ))}
-                                </datalist>
+                                </select>
                             </div>
                         </div>
 

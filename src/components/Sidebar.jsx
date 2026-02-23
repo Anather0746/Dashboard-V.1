@@ -7,11 +7,15 @@ import {
     ShoppingBag,
     ArrowRightLeft,
     Warehouse,
-    AlertTriangle
+    AlertTriangle,
+    FileText,
+    ClipboardList,
+    PackageCheck
 } from 'lucide-react'
 
 function Sidebar({ currentPage, onNavigate, isOpen }) {
     const [inventoryOpen, setInventoryOpen] = useState(true)
+    const [purchaseOpen, setPurchaseOpen] = useState(true)
 
     const inventorySubItems = [
         { id: 'products', label: 'สินค้า', icon: ShoppingBag },
@@ -20,7 +24,13 @@ function Sidebar({ currentPage, onNavigate, isOpen }) {
         { id: 'low-stock', label: 'สินค้าใกล้หมด', icon: AlertTriangle },
     ]
 
+    const purchaseSubItems = [
+        { id: 'purchase-order', label: 'ใบสั่งซื้อ', icon: ClipboardList },
+        { id: 'goods-receipt', label: 'ใบรับสินค้า', icon: PackageCheck },
+    ]
+
     const isInventoryActive = inventorySubItems.some(item => item.id === currentPage)
+    const isPurchaseActive = purchaseSubItems.some(item => item.id === currentPage)
 
     return (
         <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
@@ -57,6 +67,34 @@ function Sidebar({ currentPage, onNavigate, isOpen }) {
 
                     <div className={`sidebar-accordion-content ${inventoryOpen ? 'open' : ''}`}>
                         {inventorySubItems.map(item => (
+                            <div
+                                key={item.id}
+                                className={`sidebar-link sidebar-sublink ${currentPage === item.id ? 'active' : ''}`}
+                                onClick={() => onNavigate(item.id)}
+                            >
+                                <item.icon />
+                                <span>{item.label}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* เอกสารซื้อ (Accordion) */}
+                <div className="sidebar-accordion">
+                    <div
+                        className={`sidebar-link sidebar-accordion-trigger ${isPurchaseActive ? 'active' : ''}`}
+                        onClick={() => setPurchaseOpen(!purchaseOpen)}
+                    >
+                        <FileText />
+                        <span>เอกสารซื้อ</span>
+                        <ChevronDown
+                            size={16}
+                            className={`sidebar-accordion-arrow ${purchaseOpen ? 'open' : ''}`}
+                        />
+                    </div>
+
+                    <div className={`sidebar-accordion-content ${purchaseOpen ? 'open' : ''}`}>
+                        {purchaseSubItems.map(item => (
                             <div
                                 key={item.id}
                                 className={`sidebar-link sidebar-sublink ${currentPage === item.id ? 'active' : ''}`}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { formatDateLongBE } from '../lib/dateUtils.js'
 import WarehouseModal from '../components/WarehouseModal.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import {
@@ -114,13 +115,7 @@ function WarehousePage({ addToast }) {
         setShowConfirm(true)
     }
 
-    const formatDate = (dateStr) => {
-        return new Date(dateStr).toLocaleDateString('th-TH', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-        })
-    }
+    const formatDate = formatDateLongBE
 
     return (
         <>
@@ -224,7 +219,7 @@ function WarehousePage({ addToast }) {
                             </div>
 
                             <div className="warehouse-card-footer">
-                                <span className="warehouse-date">สร้างเมื่อ {formatDate(wh.created_at)}</span>
+                                <span className="warehouse-date">สร้างเมื่อ {formatDateLongBE(wh.created_at)}</span>
                                 <div className="action-btns">
                                     <button className="action-btn" title="แก้ไข" onClick={() => openEditModal(wh)}>
                                         <Edit3 />

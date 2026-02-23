@@ -5,6 +5,7 @@ import InventoryPage from './pages/InventoryPage.jsx'
 import TransferPage from './pages/TransferPage.jsx'
 import WarehousePage from './pages/WarehousePage.jsx'
 import LowStockPage from './pages/LowStockPage.jsx'
+import PurchaseOrderPage from './pages/PurchaseOrderPage.jsx'
 import ToastContainer from './components/ToastContainer.jsx'
 import { Menu } from 'lucide-react'
 
@@ -37,6 +38,10 @@ function App() {
                 return <WarehousePage addToast={addToast} />
             case 'low-stock':
                 return <LowStockPage addToast={addToast} />
+            case 'purchase-order':
+                return <PurchaseOrderPage addToast={addToast} />
+            case 'goods-receipt':
+                return <div className="page-header"><h2>ใบรับสินค้า</h2><p>เร็วๆ นี้...</p></div>
             default:
                 return <Dashboard addToast={addToast} />
         }
@@ -56,7 +61,7 @@ function App() {
                 isOpen={sidebarOpen}
             />
 
-            <main className="main-content">
+            <main className="main-content" key={currentPage}>
                 {renderPage()}
             </main>
 

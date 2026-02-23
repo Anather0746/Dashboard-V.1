@@ -1,0 +1,59 @@
+/* ========== Inline Status Select ========== */
+.status-select-inline {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 4px 24px 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7' /%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 12px;
+    transition: all var(--transition-fast);
+    width: auto;
+    min-width: 120px;
+}
+
+.status-select-inline:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+.status-select-inline:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(124, 107, 247, 0.2);
+}
+
+.status-select-inline.neutral {
+    background-color: var(--bg-tertiary);
+    color: var(--text-secondary);
+}
+
+.status-select-inline.warning {
+    background-color: var(--accent-warning-light);
+    color: var(--accent-warning);
+}
+
+.status-select-inline.success {
+    background-color: var(--accent-success-light);
+    color: var(--accent-success);
+}
+
+.status-select-inline.danger {
+    background-color: var(--accent-danger-light);
+    color: var(--accent-danger);
+}
+
+.status-select-inline.info {
+    background-color: var(--accent-info-light);
+    color: var(--accent-info);
+}
+
+/* Ensure no conflict with global select styles if any */
+select.status-select-inline option {
+    background: #1a1d2d;
+    color: #fff;
+}

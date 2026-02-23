@@ -16,7 +16,8 @@ function InventoryPage({ addToast }) {
     const [loading, setLoading] = useState(true)
     const [searchQuery, setSearchQuery] = useState('')
     const [categoryFilter, setCategoryFilter] = useState('all')
-    const [statusFilter, setStatusFilter] = useState('all')
+    const [warehouseFilter, setWarehouseFilter] = useState('all')
+    const [warehouses, setWarehouses] = useState([])
     const [showModal, setShowModal] = useState(false)
     const [editingProduct, setEditingProduct] = useState(null)
     const [showConfirm, setShowConfirm] = useState(false)
@@ -28,7 +29,21 @@ function InventoryPage({ addToast }) {
 
     useEffect(() => {
         fetchProducts()
+        fetchWarehouses()
     }, [])
+
+    const fetchWarehouses = async () => {
+        try {
+            const { data, error } = await supabase
+                .from('warehouses')
+                .select('id, name')
+                .eq('status', 'active')
+            if (error) throw error
+            setWarehouses(data || [])
+        } catch (err) {
+            console.error('Failed to fetch warehouses:', err)
+        }
+    }
 
     const fetchProducts = async () => {
         setLoading(true)
@@ -59,14 +74,11 @@ function InventoryPage({ addToast }) {
 
             const matchCategory = categoryFilter === 'all' || p.category === categoryFilter
 
-            const matchStatus = statusFilter === 'all' ||
-                (statusFilter === 'in-stock' && p.quantity > 10) ||
-                (statusFilter === 'low-stock' && p.quantity > 0 && p.quantity <= 10) ||
-                (statusFilter === 'out-of-stock' && p.quantity === 0)
+            const matchWarehouse = warehouseFilter === 'all' || p.warehouse_id === warehouseFilter
 
-            return matchSearch && matchCategory && matchStatus
+            return matchSearch && matchCategory && matchWarehouse
         })
-    }, [products, searchQuery, categoryFilter, statusFilter])
+    }, [products, searchQuery, categoryFilter, warehouseFilter])
 
     // Pagination Logic
     const totalPages = Math.ceil(filteredProducts.length / itemsPerPage)
@@ -77,7 +89,7 @@ function InventoryPage({ addToast }) {
 
     useEffect(() => {
         setCurrentPage(1)
-    }, [searchQuery, categoryFilter, statusFilter])
+    }, [searchQuery, categoryFilter, warehouseFilter])
 
     const handleSave = async (productData) => {
         try {
@@ -185,13 +197,13 @@ function InventoryPage({ addToast }) {
 
                         <select
                             className="filter-select"
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
+                            value={warehouseFilter}
+                            onChange={(e) => setWarehouseFilter(e.target.value)}
                         >
-                            <option value="all">ทุกสถานะ</option>
-                            <option value="in-stock">มีของ</option>
-                            <option value="low-stock">ใกล้หมด</option>
-                            <option value="out-of-stock">หมดสต็อก</option>
+                            <option value="all">ทุกคลังสินค้า</option>
+                            {warehouses.map(wh => (
+                                <option key={wh.id} value={wh.id}>{wh.name}</option>
+                            ))}
                         </select>
 
                         <button className="btn btn-secondary" onClick={fetchProducts}>
@@ -214,11 +226,11 @@ function InventoryPage({ addToast }) {
                         <Package size={64} />
                         <h3>ไม่พบสินค้า</h3>
                         <p>
-                            {searchQuery || categoryFilter !== 'all' || statusFilter !== 'all'
+                            {searchQuery || categoryFilter !== 'all' || warehouseFilter !== 'all'
                                 ? 'ลองลบตัวกรองหรือค้นหาด้วยคำอื่น'
                                 : 'เริ่มเพิ่มสินค้ากันเลย!'}
                         </p>
-                        {!searchQuery && categoryFilter === 'all' && statusFilter === 'all' && (
+                        {!searchQuery && categoryFilter === 'all' && warehouseFilter === 'all' && (
                             <button className="btn btn-primary btn-lg" onClick={openAddModal}>
                                 <Plus size={16} />
                                 เพิ่มสินค้าใหม่
@@ -233,6 +245,7 @@ function InventoryPage({ addToast }) {
                                     <tr>
                                         <th>สินค้า</th>
                                         <th>หมวดหมู่</th>
+                                        <th>คลังสินค้า</th>
                                         <th>จำนวน</th>
                                         <th>ราคา</th>
                                         <th>สถานะ</th>
@@ -250,6 +263,11 @@ function InventoryPage({ addToast }) {
                                             </td>
                                             <td>
                                                 <span className="badge info">{product.category || '-'}</span>
+                                            </td>
+                                            <td>
+                                                <span className="warehouse-name-cell">
+                                                    {warehouses.find(w => w.id === product.warehouse_id)?.name || '-'}
+                                                </span>
                                             </td>
                                             <td className="quantity-cell">{formatNumber(product.quantity)}</td>
                                             <td className="price-cell">{formatCurrency(product.price)}</td>
@@ -332,6 +350,7 @@ function InventoryPage({ addToast }) {
                 <ProductModal
                     product={editingProduct}
                     categories={categories}
+                    warehouses={warehouses}
                     onSave={handleSave}
                     onClose={() => { setShowModal(false); setEditingProduct(null) }}
                 />

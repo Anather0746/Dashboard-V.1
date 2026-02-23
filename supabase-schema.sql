@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS products (
   quantity INTEGER NOT NULL DEFAULT 0,
   price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
   category TEXT,
+  warehouse_id UUID REFERENCES warehouses(id),
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
